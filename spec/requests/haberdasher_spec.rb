@@ -158,6 +158,35 @@ RSpec.describe "Haberdasher Service", type: :request do
     end
   end
 
+  describe "request body limit" do
+    let(:limit) { Rails.application.config.twirp.max_request_body_bytes }
+
+    # Twirp ignores the whitespace after a JSON body, so padding sets the body's size.
+    def make_hat_request_of(bytesize)
+      post "/twirp/twirp.example.haberdasher.Haberdasher/MakeHat",
+        params: '{"inches":24}'.ljust(bytesize), headers: {
+          :accept => "application/json",
+          "Content-Type" => "application/json"
+        }
+    end
+
+    it "makes a hat for a body at the app's limit", :aggregate_failures do
+      make_hat_request_of(limit)
+
+      expect(response).to be_successful
+      expect(JSON.parse(response.body)).to include("inches" => 24)
+    end
+
+    it "refuses a body over the app's limit as malformed, and logs it", :aggregate_failures do
+      make_hat_request_of(limit + 1)
+
+      expect(response.status).to eq(400)
+      expect(response.content_type).to eq("application/json")
+      expect(response.body).to eq('{"code":"malformed","msg":"Request body is larger than the limit of 1024 bytes"}')
+      expect(log).to have_received(:write).with(/INFO -- : Twirp 400 in \d+ms as application\/json/)
+    end
+  end
+
   describe "caching" do
     it "respects cache headers to return 304 statuses" do
       size = Twirp::Example::Haberdasher::Size.new(inches: 24)
