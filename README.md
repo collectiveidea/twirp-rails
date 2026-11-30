@@ -151,6 +151,20 @@ As an Engine, we avoid all the standard Rails middleware. That's nice for simpli
 Rails.application.config.twirp.middleware = [Rack::Deflater]
 ```
 
+### Request Body Size Limit
+
+Twirp reads and decodes the whole request body before your hooks and handlers run, and it doesn't limit the body's size. Twirp [leaves that limit to HTTP middleware](https://github.com/twitchtv/twirp/issues/259#issuecomment-673051353), because the right limit depends on the service. So we leave it off by default too.
+
+To turn it on, set the most a request body may hold, in bytes, in an initializer:
+
+```ruby
+Rails.application.config.twirp.max_request_body_bytes = 4.megabytes
+```
+
+4 MiB is the largest message a gRPC server receives by default. A larger body then gets Twirp's `malformed` error before Twirp reads it. You don't need the limit when a proxy in front of your app already caps the body.
+
+The refusal comes from middleware in front of your services, so service hooks such as `on_error` don't run for it. Our built-in logging still logs its 400.
+
 ### Logging
 
 Our built-in logging outputs the result of each request. 

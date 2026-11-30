@@ -1,5 +1,7 @@
 ## [Unreleased]
 
+- Add `config.twirp.max_request_body_bytes` to refuse a request body over a limit with Twirp's `malformed` error before Twirp reads it. The limit is off by default, as in Twirp. gRPC's default limit is 4 MiB.
+
 ## [1.5.0] - 2026-10-13
 
 - rescue_from now handles exceptions raised in before/around/after_action callbacks. When the action raises, after_action callbacks no longer run, matching controllers.

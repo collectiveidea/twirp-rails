@@ -25,6 +25,10 @@ module Twirp
       # An array of Rack middleware to use
       attr_accessor :middleware
 
+      # The most a request body may hold, in bytes. A larger body gets Twirp's malformed error before Twirp reads it.
+      # Defaults to nil, which turns the limit off.
+      attr_accessor :max_request_body_bytes
+
       # A hash of lambdas that accepts |rack_env, env| and is passed to Twirp::Service
       # See: https://github.com/twitchtv/twirp-ruby/wiki/Service-Hooks
       # for available hooks
@@ -37,6 +41,7 @@ module Twirp
         @logger = Logger
         @verbose_logging = false
         @middleware = []
+        @max_request_body_bytes = nil
         @service_hooks = {}
       end
     end
