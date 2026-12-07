@@ -28,6 +28,9 @@ module Twirp
 
         # Set up logging
         middleware.use app.config.twirp.logger, ::Rails.logger
+        if app.config.twirp.max_request_body_bytes
+          middleware.use Rack::RequestBodyLimit, app.config.twirp.max_request_body_bytes
+        end
         app.config.twirp.middleware.each do |user_middleware|
           middleware.use user_middleware
         end
