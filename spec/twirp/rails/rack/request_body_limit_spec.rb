@@ -86,6 +86,34 @@ RSpec.describe Twirp::Rails::Rack::RequestBodyLimit do
     end
   end
 
+  context "with the app's own messages for a body over the limit" do
+    let(:input) { StringIO.new("a" * (limit + 1)) }
+
+    around do |example|
+      original_backend = I18n.backend
+      I18n.backend = I18n::Backend::Simple.new
+      I18n.available_locales = [:en, :es, :fr]
+      I18n.backend.store_translations(:en, twirp: {rails: {request_body_too_large: "Send %{max_bytes} bytes or fewer"}})
+      I18n.backend.store_translations(:es, twirp: {rails: {request_body_too_large: "Envía %{max_bytes} bytes o menos"}})
+      example.run
+    ensure
+      I18n.backend = original_backend
+      I18n.available_locales = nil
+    end
+
+    it "refuses it with the app's message in the default locale" do
+      expect(call).to eq [400, '{"code":"malformed","msg":"Send 16 bytes or fewer"}']
+    end
+
+    it "refuses it with the app's message in the current locale" do
+      expect(I18n.with_locale(:es) { call }).to eq [400, '{"code":"malformed","msg":"Envía 16 bytes o menos"}']
+    end
+
+    it "refuses it with the gem's message in a locale the app has no message for" do
+      expect(I18n.with_locale(:fr) { call }).to eq refusal
+    end
+  end
+
   context "with a Content-Length over the limit" do
     let(:input) { StringIO.new("a") }
 

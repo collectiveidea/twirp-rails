@@ -49,7 +49,12 @@ module Twirp
         private
 
         def too_large
-          Twirp::Service.error_response(Twirp::Error.malformed("Request body is larger than the limit of #{@max_bytes} bytes"))
+          message = I18n.t(
+            "twirp.rails.request_body_too_large",
+            max_bytes: @max_bytes,
+            default: "Request body is larger than the limit of %{max_bytes} bytes"
+          )
+          Twirp::Service.error_response(Twirp::Error.malformed(message))
         end
 
         # @param input [IO, nil] the request body
