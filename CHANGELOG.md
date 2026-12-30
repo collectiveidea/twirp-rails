@@ -1,5 +1,7 @@
 ## [Unreleased]
 
+- Drop support for Ruby 2.7, 3.0, 3.1, and 3.2. The gem now requires Ruby 3.3 or later.
+
 ## [1.6.0] - 2026-12-09
 
 - Add `config.twirp.max_request_body_bytes` to refuse a request body over a limit with Twirp's `malformed` error before Twirp reads it. The limit is off by default, as in Twirp. gRPC's default limit is 4 MiB.
