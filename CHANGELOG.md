@@ -1,5 +1,7 @@
 ## [Unreleased]
 
+- An app can now override or translate the message that refuses a request body over the limit. Set `twirp.rails.request_body_too_large` in its locale files. The default message is unchanged.
+
 ## [1.6.0] - 2026-12-09
 
 - Add `config.twirp.max_request_body_bytes` to refuse a request body over a limit with Twirp's `malformed` error before Twirp reads it. The limit is off by default, as in Twirp. gRPC's default limit is 4 MiB.

@@ -165,6 +165,17 @@ Rails.application.config.twirp.max_request_body_bytes = 4.megabytes
 
 The refusal comes from middleware in front of your services, so service hooks such as `on_error` don't run for it. Our built-in logging still logs its 400.
 
+To change the refusal's message or translate it, set `twirp.rails.request_body_too_large` in your app's locale files. `%{max_bytes}` is the limit:
+
+```yaml
+en:
+  twirp:
+    rails:
+      request_body_too_large: "Send a request body of %{max_bytes} bytes or fewer."
+```
+
+The message uses the `I18n.locale` in effect when the refusal happens, which is before any handler or service hook runs. Rails doesn't set or reset the locale for each request, so this is normally `I18n.default_locale`. But a locale that your app sets with `I18n.locale =` stays on the thread, and can carry over into a later request's refusal. To choose a locale for each request, call `I18n.with_locale` in middleware that you add to `config.middleware`. Middleware in `config.twirp.middleware` runs after the limit, so it can't set the locale for a refusal.
+
 ### Logging
 
 Our built-in logging outputs the result of each request. 
